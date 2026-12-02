@@ -374,11 +374,14 @@ body.closed .control-dock{display:none}
 .event .programme strong{font-weight:700;white-space:nowrap}
 .event article small{font:500 .92rem/1.2 var(--serif)}
 
-body{position:relative;top:var(--viewport-top,0px);font-family:var(--sans);--dock-inset:calc(env(safe-area-inset-bottom,0px) + 10px)}
+body{position:relative;top:var(--viewport-top,0px);font-family:var(--sans);--dock-inset:calc(env(safe-area-inset-bottom,0px) + 6px)}
 .gate{inset:var(--viewport-top,0px) 0 auto;height:var(--usable-height,100svh)}
 .control-dock{padding-top:8px}
-:root[data-ios] body{--dock-inset:max(68px,calc(env(safe-area-inset-bottom,0px) + 38px))}
-#welcome .scene{animation:none;background-position:center}</style></head>
+:root[data-ios] body{--dock-inset:max(62px,calc(env(safe-area-inset-bottom,0px) + 32px))}
+#welcome .scene{animation:none;background-position:center}
+.event .copy > time{font:italic 700 1.12rem/1.2 var(--serif);letter-spacing:normal;text-transform:none}
+.gate.closing-reading #open{visibility:hidden}
+</style></head>
 <body class="closed">
 <main id="invitation" inert>
 <section id="welcome" class="panel hero">
@@ -413,7 +416,7 @@ body{position:relative;top:var(--viewport-top,0px);font-family:var(--sans);--doc
 <div id="event-panels"></div>
 <section class="panel hero couple" id="couple-card"><div class="copy"><p class="eyebrow">The couple</p><h2 data-couple></h2><span class="couple-heart" aria-hidden="true">&#9829;</span><p class="italic">Two hearts, one promise</p></div></section>
 <section class="panel paper"><div class="copy"><p class="eyebrow">Our hosts</p><h2>Looking Forward</h2><p class="italic">to welcoming you</p><ul id="hosts"></ul></div></section>
-<section class="panel hero closing" id="closing-card"><div class="copy"><p class="eyebrow">With love</p><h2>See You<br>at the Wedding</h2><p class="italic" data-couple></p><button type="button" class="light" id="spark">Light a sparkler</button><a class="back" href="#welcome">Back to the beginning ↑</a></div></section>
+<section class="panel hero closing" id="closing-card"><div class="copy"><p class="eyebrow">With love</p><h2>We Can’t Wait to<br>Celebrate With You</h2><p class="italic" data-couple></p><a class="back" href="#welcome">Back to the beginning ↑</a></div></section>
 </main>
 <div class="gate" id="gate"><div class="curtain left" aria-hidden="true"></div><div class="curtain right" aria-hidden="true"></div><button type="button" id="open" aria-label="Tap to Open" title="Open invitation"></button></div>
 <footer class="control-dock" aria-label="Invitation controls">
@@ -659,6 +662,7 @@ if (scratchContext) {
 const panels = [...document.querySelectorAll('.panel')];
 let current = 0;
 let transitioning = false;
+let replayTimer;
 
 panels.forEach((panel, index) => {
   panel.hidden = index !== current;
@@ -678,6 +682,7 @@ function focusCard(panel) {
 
 async function showCard(index) {
   if ($('#invitation').inert || transitioning || index === current || !panels[index]) return;
+  clearTimeout(replayTimer);
   const outgoing = panels[current];
   const incoming = panels[index];
   transitioning = true;
@@ -704,6 +709,7 @@ async function showCard(index) {
     dissolve?.cancel();
     incoming.classList.remove('arriving');
     transitioning = false;
+    if (incoming.id === 'closing-card') replayTimer = scheduleInvitationReplay();
   }
 }
 
@@ -741,10 +747,19 @@ $('#open').addEventListener('click',() => {
     focusCard(panels[current]);
   },motion.matches ? 0 : 1500);
 },{once:true});
-$('#spark').addEventListener('click',e => {
-  const rect = e.currentTarget.getBoundingClientRect();
-  burst(rect.x+rect.width/2,rect.y,'#f7bc5e',38);
-});
+function scheduleInvitationReplay() {
+  return setTimeout(() => {
+    const gate = $('#gate');
+    $('#invitation').inert = true;
+    document.body.classList.add('closed');
+    gate.classList.add('opening', 'closing-reading');
+    gate.hidden = false;
+    // Apply the open position before animating both halves shut.
+    void gate.offsetWidth;
+    gate.classList.remove('opening');
+    setTimeout(() => location.reload(), motion.matches ? 0 : 1500);
+  }, 5000);
+}
 
 const track = wedding.music ? new Audio(wedding.music) : null;
 if (track) track.loop = true;
