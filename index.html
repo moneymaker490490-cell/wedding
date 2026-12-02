@@ -337,7 +337,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   }
   body.closed .control-dock{display:none}
   #music,#card-nav{position:static;transform:none}
-  #music{justify-self:start}
+  #music{position:relative;inset:auto;justify-self:start}
   #card-nav{grid-column:2}
 }
 .event .programme{list-style:none;margin:5px 0 10px;padding:0;font:600 .77rem/1.35 var(--sans)}
@@ -359,7 +359,7 @@ body{
 }
 body.closed .control-dock{display:none}
 #music,#card-nav{position:static;transform:none;pointer-events:auto}
-#music{justify-self:start}
+#music{position:relative;inset:auto;justify-self:start}
 #card-nav{grid-column:2;border:0;box-shadow:none}
 #card-nav::before{display:none}
 #invitation :is(#event-mehndi,#event-walima) .copy h2{
@@ -385,7 +385,7 @@ body{position:relative;top:var(--viewport-top,0px);font-family:var(--sans);--doc
 #welcome .arabic img{display:block;width:min(72%,245px);height:auto;margin-inline:auto}
 .welcome-families #family{min-height:3.6em;display:grid;place-content:center;line-height:1.2}
 
-#hosts{margin:14px 0 10px}
+#hosts{margin:16px auto 14px;width:min(100%,325px);padding-inline:clamp(12px,4vw,20px);display:grid;gap:4px}
 #hosts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline;text-align:left;font-size:clamp(.85rem,4.4vw,1.15rem)}
 #hosts a{white-space:nowrap;font-size:.85em;text-underline-offset:.18em}
 #venue-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
@@ -403,6 +403,58 @@ body{position:relative;top:var(--viewport-top,0px);font-family:var(--sans);--doc
 
 #event-baraat .programme small{font-size:inherit;font-weight:700;font-variant-numeric:lining-nums;line-height:1.25}
 
+
+/* Keep long cards and the footer separated on short screens. */
+#invitation :is(#event-mehndi,#event-walima) .copy h2{
+  font-size:clamp(.95rem, min(5.3vw, 2.6rem), 2.6rem);
+}
+#invitation .panel{scroll-padding-bottom:calc(var(--dock-inset) + 62px)}
+@media (max-width: 450px) and (max-height: 620px) {
+  #invitation :is(#welcome,#looking-forward){padding-top:28px}
+  #invitation #welcome .copy{margin-bottom:0}
+  #welcome h1{font-size:clamp(2.1rem,10vw,2.9rem)}
+  #welcome .arabic img{width:min(64%,200px)}
+  #welcome :is(.blessing,.italic),#looking-forward .italic{font-size:1.05rem;margin-block:6px}
+  .welcome-families{margin-top:9px}
+  .welcome-families .family-buttons{margin:7px 0 4px}
+  #looking-forward h2{font-size:2.05rem}
+  #hosts{margin-block:9px}
+  #venue-links{gap:5px;margin-top:7px}
+  #venue-links .light{padding:8px 9px}
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #invitation .panel{
+    align-items:start;justify-items:start;padding:20px 24px calc(var(--dock-inset) + 64px);
+  }
+  #invitation .panel .copy{
+    width:min(59%,425px);min-width:0;margin:0;
+  }
+  #invitation #countdown{padding-top:24px}
+  #invitation #countdown .copy{width:min(59%,290px)}
+  #invitation #couple-card{align-items:end}
+  #invitation #welcome .copy{margin-bottom:0}
+  #welcome h1,#looking-forward h2{font-size:2.05rem}
+  #welcome .arabic img{width:140px}
+  #welcome :is(.blessing,.italic),#looking-forward .italic{font-size:1rem;margin-block:4px}
+  .welcome-families{margin-top:7px}
+  .welcome-families .family-buttons{margin:4px 0}
+  .welcome-families #family{min-height:2.4em;font-size:1rem}
+  #hosts{margin-block:6px}
+  #venue-links{margin-top:6px;gap:4px}
+  #venue-links .light{padding:7px 8px}
+  #invitation :is(#event-mehndi,#event-walima) .copy h2{font-size:clamp(1rem,4vw,2.1rem)}
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .control-dock{display:flex;justify-content:flex-end;gap:10px}
+  #invitation .panel{padding-bottom:24px;scroll-padding-bottom:24px}
+  #invitation #couple-card.face-framed{justify-items:start}
+  #card-nav button{padding-inline:9px}
+}
+
+/* Only the curtain can paint before the guest opens the invitation. */
+body.closed:not(.revealing) #invitation{visibility:hidden}
+body.closed:not(.revealing) .gate{background-color:#dcb483}
 </style></head>
 <body class="closed">
 <main id="invitation" inert>
@@ -987,7 +1039,20 @@ mobileViewportQuery.addEventListener('change', syncMobileViewport);
 
 const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-document.documentElement.toggleAttribute('data-ios', appleMobile);</script></body></html>
+document.documentElement.toggleAttribute('data-ios', appleMobile);
+// Put the curtain back before a browser caches this page for Back navigation.
+window.addEventListener('pagehide', event => {
+  if (!event.persisted) return;
+  document.body.classList.add('closed');
+  document.body.classList.remove('revealing');
+  const gate = $('#gate');
+  gate.classList.remove('opening');
+  gate.hidden = false;
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload();
+});
+</script></body></html>
 
 
 
