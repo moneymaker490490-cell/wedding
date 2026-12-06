@@ -1,1 +1,1 @@
-{"routes":[{"src":"/","has":[{"type":"host","value":"walima.rafaywedsnoor.online"}],"dest":"/Walima%20and%20Qawwali%20Night.html"}]}
+{"routes":[{"src":"^/(?:index[.]html)?$","has":[{"type":"host","value":"walima.rafaywedsnoor.online"}],"dest":"/Walima%20and%20Qawwali%20Night.html"},{"src":"^/Walima(?:%20| )and(?:%20| )Qawwali(?:%20| )Night[.]html$","status":308,"headers":{"Location":"https://walima.rafaywedsnoor.online/"}}]}
