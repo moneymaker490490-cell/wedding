@@ -1,1 +1,1 @@
-{"rewrites":[{"source":"/","has":[{"type":"host","value":"walima.rafaywedsnoor.online"}],"destination":"/Walima%20and%20Qawwali%20Night.html"}]}
+{"routes":[{"src":"/","has":[{"type":"host","value":"walima.rafaywedsnoor.online"}],"dest":"/Walima%20and%20Qawwali%20Night.html"}]}
